@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
+  Eye,
+  EyeOff,
+  Lock,
   LogOut,
   RefreshCw,
   Scissors,
   Search,
-  ShieldCheck,
   Sparkles,
   XCircle,
 } from 'lucide-react';
@@ -18,6 +20,10 @@ import {
   type MinisiteTenant,
 } from '../lib/minisites';
 
+const MOCK_ADMIN_EMAIL = 'admin@clients.demo';
+const MOCK_ADMIN_PASS = 'admin123';
+const SESSION_KEY = 'clients-minisites-admin:session';
+
 const STATUS_STYLE: Record<string, { label: string; bg: string; color: string; border: string }> = {
   new: { label: 'Novo', bg: 'rgba(56,189,248,0.16)', color: '#7dd3fc', border: 'rgba(56,189,248,0.45)' },
   pending: { label: 'Pendente', bg: 'rgba(245,158,11,0.16)', color: '#fcd34d', border: 'rgba(245,158,11,0.45)' },
@@ -25,6 +31,37 @@ const STATUS_STYLE: Record<string, { label: string; bg: string; color: string; b
   completed: { label: 'Concluído', bg: 'rgba(139,92,246,0.16)', color: '#c4b5fd', border: 'rgba(139,92,246,0.45)' },
   cancelled: { label: 'Cancelado', bg: 'rgba(239,68,68,0.14)', color: '#fca5a5', border: 'rgba(239,68,68,0.42)' },
 };
+
+function makeDemoBookings(slug: string, tenantId: string): MinisiteBooking[] {
+  const tomorrow = new Date(Date.now() + 86400000);
+  const iso = (h: number, m: number) => {
+    const d = new Date(tomorrow);
+    d.setHours(h, m, 0, 0);
+    return d.toISOString();
+  };
+  if (slug === 'barber-schedule') {
+    return [
+      { id: 'b-1', tenant_id: tenantId, tenant_slug: slug, guest_name: 'Rafael Mendes', guest_phone: '31998120011', guest_email: null, service_name: 'Corte Degradê', start_at: iso(10, 0), end_at: iso(10, 40), status: 'pending', notes: 'Degradê baixo na régua', created_at: new Date().toISOString() },
+      { id: 'b-2', tenant_id: tenantId, tenant_slug: slug, guest_name: 'Lucas Andrade', guest_phone: '31997441122', guest_email: null, service_name: 'Corte + Barba', start_at: iso(14, 30), end_at: iso(15, 30), status: 'confirmed', notes: 'Toalha quente', created_at: new Date().toISOString() },
+    ];
+  }
+  return [
+    { id: 't-1', tenant_id: tenantId, tenant_slug: slug, guest_name: 'Gabriel Souza', guest_phone: '31996332244', guest_email: null, service_name: 'Avaliação & Briefing', start_at: iso(11, 0), end_at: iso(11, 30), status: 'pending', notes: 'Fechamento de braço blackwork', created_at: new Date().toISOString() },
+    { id: 't-2', tenant_id: tenantId, tenant_slug: slug, guest_name: 'Camila Rocha', guest_phone: '31995223355', guest_email: null, service_name: 'Flash / Minimalista', start_at: iso(16, 0), end_at: iso(17, 0), status: 'confirmed', notes: 'Fine line antebraço', created_at: new Date().toISOString() },
+  ];
+}
+
+function makeDemoLeads(slug: string, tenantId: string): MinisiteLead[] {
+  const dateStr = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  if (slug === 'barber-schedule') {
+    return [
+      { id: 'bl-1', tenant_id: tenantId, tenant_slug: slug, name: 'Thiago Martins', phone: '31994001122', email: null, service_name: 'Freestyle & Navalhado', notes: 'Quero risco geométrico lateral', preferred_date: dateStr, preferred_time: '15:00', status: 'new', source: 'demo', created_at: new Date().toISOString() },
+    ];
+  }
+  return [
+    { id: 'tl-1', tenant_id: tenantId, tenant_slug: slug, name: 'Bruno Ferreira', phone: '31993004455', email: null, service_name: 'Sessão Fechamento', notes: 'Braço completo + lettering pescoço', preferred_date: dateStr, preferred_time: '14:00', status: 'new', source: 'demo', created_at: new Date().toISOString() },
+  ];
+}
 
 export function AdminPanel({
   tenants,
@@ -38,9 +75,16 @@ export function AdminPanel({
   const [tab, setTab] = useState<'bookings' | 'leads'>('bookings');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [query, setQuery] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+  const [email, setEmail] = useState(MOCK_ADMIN_EMAIL);
+  const [password, setPassword] = useState(MOCK_ADMIN_PASS);
+  const [showPass, setShowPass] = useState(false);
+  const [sessionEmail, setSessionEmail] = useState<string | null>(() => {
+    try {
+      return window.sessionStorage.getItem(SESSION_KEY);
+    } catch {
+      return null;
+    }
+  });
   const [authErr, setAuthErr] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -52,13 +96,22 @@ export function AdminPanel({
 
   useEffect(() => {
     if (!sb) return;
-    void sb.auth.getSession().then(({ data }) => setSessionEmail(data.session?.user?.email ?? null));
-    const { data: sub } = sb.auth.onAuthStateChange((_ev, s) => setSessionEmail(s?.user?.email ?? null));
+    void sb.auth.getSession().then(({ data }) => {
+      if (data.session?.user?.email) setSessionEmail(data.session.user.email);
+    });
+    const { data: sub } = sb.auth.onAuthStateChange((_ev, s) => {
+      if (s?.user?.email) setSessionEmail(s.user.email);
+    });
     return () => sub.subscription.unsubscribe();
   }, [sb]);
 
   const fetchAll = useCallback(async () => {
-    if (!sb || !sessionEmail || !activeTenant || activeTenant.id.startsWith('local-')) return;
+    if (!sessionEmail || !activeTenant) return;
+    if (!sb || !isSupabaseConfigured || activeTenant.id.startsWith('local-')) {
+      setBookings(makeDemoBookings(activeTenant.slug, activeTenant.id));
+      setLeads(makeDemoLeads(activeTenant.slug, activeTenant.id));
+      return;
+    }
     setLoading(true);
     try {
       const [bRes, lRes] = await Promise.all([
@@ -108,64 +161,154 @@ export function AdminPanel({
     [leads, statusFilter, q],
   );
 
-  const todayIso = new Date().toISOString().slice(0, 10);
   const kpis = {
     totalBookings: bookings.length,
     pendingBookings: bookings.filter((b) => b.status === 'pending').length,
     confirmedBookings: bookings.filter((b) => b.status === 'confirmed').length,
-    todayBookings: bookings.filter((b) => b.start_at.slice(0, 10) === todayIso).length,
   };
 
   async function setRowStatus(table: 'minisite_bookings' | 'minisite_leads', id: string, status: string) {
-    if (!sb) return;
+    if (!sb || !isSupabaseConfigured || activeTenant?.id.startsWith('local-')) {
+      if (table === 'minisite_bookings') {
+        setBookings((prev) => prev.map((r) => (r.id === id ? { ...r, status: status as MinisiteBooking['status'] } : r)));
+      } else {
+        setLeads((prev) => prev.map((r) => (r.id === id ? { ...r, status: status as MinisiteLead['status'] } : r)));
+      }
+      return;
+    }
     const { error } = await sb.from(table).update({ status }).eq('id', id);
     if (!error) void fetchAll();
   }
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    if (!sb) return;
     setAuthBusy(true);
     setAuthErr(null);
-    const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
-    if (error) setAuthErr('Credenciais inválidas ou usuário sem permissão.');
+    const em = email.trim();
+    if (sb && isSupabaseConfigured) {
+      const { error } = await sb.auth.signInWithPassword({ email: em, password });
+      if (error) {
+        setAuthErr('Credenciais inválidas.');
+      } else {
+        setSessionEmail(em);
+      }
+      setAuthBusy(false);
+      return;
+    }
+    // Mock local auth until Supabase clients-minisites credentials are connected
+    if (em === MOCK_ADMIN_EMAIL && password === MOCK_ADMIN_PASS) {
+      try {
+        window.sessionStorage.setItem(SESSION_KEY, em);
+      } catch {
+        // ignore storage restrictions
+      }
+      setSessionEmail(em);
+    } else {
+      setAuthErr('E-mail ou senha incorretos.');
+    }
     setAuthBusy(false);
+  }
+
+  function handleLogout() {
+    if (sb && isSupabaseConfigured) void sb.auth.signOut();
+    try {
+      window.sessionStorage.removeItem(SESSION_KEY);
+    } catch {
+      // ignore
+    }
+    setSessionEmail(null);
+    setBookings([]);
+    setLeads([]);
+  }
+
+  /* MCP OS Style Glass Login Gate — NOTHING from the admin dashboard renders before auth */
+  if (!sessionEmail) {
+    return (
+      <div className="mcp-login-stage">
+        <form onSubmit={handleLogin} className="mcp-login-glass">
+          <div className="mcp-login-icon">
+            <Lock size={20} />
+          </div>
+          <h1 className="mcp-login-title">Admin Login</h1>
+
+          <div className="field">
+            <label htmlFor="admin-email">E-mail</label>
+            <input
+              id="admin-email"
+              type="email"
+              required
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="admin-pass">Senha</label>
+            <div style={{ position: 'relative' }}>
+              <input
+                id="admin-pass"
+                type={showPass ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                style={{ paddingRight: 42 }}
+              />
+              <button
+                type="button"
+                aria-label={showPass ? 'Ocultar senha' : 'Mostrar senha'}
+                onClick={() => setShowPass((v) => !v)}
+                style={{
+                  position: 'absolute',
+                  right: 10,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--text-muted)',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  padding: 4,
+                }}
+              >
+                {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </div>
+
+          {authErr && <div className="err-banner">{authErr}</div>}
+
+          <button type="submit" className="btn-primary" disabled={authBusy} style={{ marginTop: 6 }}>
+            {authBusy ? 'Entrando...' : 'Entrar'}
+          </button>
+        </form>
+      </div>
+    );
   }
 
   return (
     <div className="admin-wrap">
       <div className="glass-box" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--text-muted)', marginBottom: 4 }}>
-            <ShieldCheck size={14} /> Painel Multi-Tenant · clients-minisites
-          </div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 26 }}>
-            Administração de Agendas &amp; Leads
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 24 }}>
+            Administração · Agendas &amp; Leads
           </h1>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 3 }}>
+            {sessionEmail} {!isSupabaseConfigured && '· modo demonstração local'}
+          </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          {sessionEmail && (
-            <>
-              <button type="button" className="btn-ghost" onClick={() => void fetchAll()} disabled={loading}>
-                <RefreshCw size={14} /> Atualizar
-              </button>
-              <button
-                type="button"
-                className="btn-ghost"
-                onClick={() => {
-                  if (sb) void sb.auth.signOut();
-                  setBookings([]);
-                  setLeads([]);
-                }}
-              >
-                <LogOut size={14} /> Sair
-              </button>
-            </>
-          )}
+          <button type="button" className="btn-ghost" onClick={() => void fetchAll()} disabled={loading}>
+            <RefreshCw size={14} /> Atualizar
+          </button>
+          <button type="button" className="btn-ghost" onClick={handleLogout}>
+            <LogOut size={14} /> Sair
+          </button>
         </div>
       </div>
 
-      {/* Tenant Switcher */}
+      {/* Tenant Switcher (exclusive to the 2-in-1 test instance) */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
         {tenants.map((t) => {
           const active = t.slug === activeSlug;
@@ -241,167 +384,100 @@ export function AdminPanel({
         </div>
       </div>
 
-      {!isSupabaseConfigured ? (
-        <div className="glass-box">
-          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 6 }}>
-            Aguardando credenciais Supabase <code style={{ color: '#fcd34d' }}>clients-minisites</code>
-          </div>
-          <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-            A migration SQL com RLS multi-tenant está em{' '}
-            <code>supabase/migrations/20261222000001_clients_minisites.sql</code>. Configure{' '}
-            <code>VITE_CLIENTS_MINISITES_URL</code> e <code>VITE_CLIENTS_MINISITES_ANON_KEY</code> na Vercel para ativar o
-            login e carregar os dados reais de <strong>barber-schedule</strong> e <strong>tattoo-schedule</strong>.
-          </p>
-        </div>
-      ) : !sessionEmail ? (
-        <div className="glass-box">
-          <form onSubmit={handleLogin} style={{ maxWidth: 400, margin: '0 auto' }}>
-            <h2 style={{ margin: '0 0 14px', fontFamily: 'var(--font-display)', fontSize: 20 }}>
-              Login Administrativo
-            </h2>
-            <div className="field">
-              <label htmlFor="admin-email">E-mail</label>
-              <input id="admin-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-            </div>
-            <div className="field">
-              <label htmlFor="admin-pass">Senha</label>
-              <input id="admin-pass" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-            </div>
-            {authErr && <div className="err-banner">{authErr}</div>}
-            <button type="submit" className="btn-primary" disabled={authBusy}>
-              {authBusy ? 'Entrando...' : 'Entrar no Painel'}
+      <div className="glass-box" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              className={`pill-link ${tab === 'bookings' ? 'is-active' : ''}`}
+              onClick={() => setTab('bookings')}
+            >
+              Agendamentos ({bookings.length})
             </button>
-          </form>
-        </div>
-      ) : (
-        <div className="glass-box" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                type="button"
-                className={`pill-link ${tab === 'bookings' ? 'is-active' : ''}`}
-                onClick={() => setTab('bookings')}
-              >
-                Agendamentos ({bookings.length})
-              </button>
-              <button
-                type="button"
-                className={`pill-link ${tab === 'leads' ? 'is-active' : ''}`}
-                onClick={() => setTab('leads')}
-              >
-                Leads ({leads.length})
-              </button>
-            </div>
+            <button
+              type="button"
+              className={`pill-link ${tab === 'leads' ? 'is-active' : ''}`}
+              onClick={() => setTab('leads')}
+            >
+              Leads ({leads.length})
+            </button>
+          </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-              <div style={{ position: 'relative' }}>
-                <Search size={14} style={{ position: 'absolute', left: 10, top: 10, color: 'var(--text-muted)' }} />
-                <input
-                  type="search"
-                  placeholder="Buscar nome ou telefone..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  style={{
-                    padding: '8px 12px 8px 32px',
-                    borderRadius: 10,
-                    background: 'rgba(9, 11, 18, 0.85)',
-                    border: '1px solid var(--glass-border-strong)',
-                    color: '#fff',
-                    fontSize: 13,
-                    outline: 'none',
-                  }}
-                />
-              </div>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+            <div style={{ position: 'relative' }}>
+              <Search size={14} style={{ position: 'absolute', left: 10, top: 10, color: 'var(--text-muted)' }} />
+              <input
+                type="search"
+                placeholder="Buscar nome ou telefone..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
                 style={{
-                  padding: '8px 12px',
+                  padding: '8px 12px 8px 32px',
                   borderRadius: 10,
                   background: 'rgba(9, 11, 18, 0.85)',
                   border: '1px solid var(--glass-border-strong)',
                   color: '#fff',
                   fontSize: 13,
+                  outline: 'none',
                 }}
-              >
-                <option value="all">Todos os status</option>
-                <option value="new">Novo</option>
-                <option value="pending">Pendente</option>
-                <option value="confirmed">Confirmado</option>
-                <option value="completed">Concluído</option>
-                <option value="cancelled">Cancelado</option>
-              </select>
+              />
             </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              style={{
+                padding: '8px 12px',
+                borderRadius: 10,
+                background: 'rgba(9, 11, 18, 0.85)',
+                border: '1px solid var(--glass-border-strong)',
+                color: '#fff',
+                fontSize: 13,
+              }}
+            >
+              <option value="all">Todos os status</option>
+              <option value="new">Novo</option>
+              <option value="pending">Pendente</option>
+              <option value="confirmed">Confirmado</option>
+              <option value="completed">Concluído</option>
+              <option value="cancelled">Cancelado</option>
+            </select>
           </div>
+        </div>
 
-          {tab === 'bookings' ? (
-            filteredBookings.length === 0 ? (
-              <p style={{ margin: '8px 0', fontSize: 13, color: 'var(--text-muted)' }}>Nenhum agendamento encontrado.</p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {filteredBookings.map((b) => {
-                  const st = STATUS_STYLE[b.status] ?? STATUS_STYLE.pending;
-                  return (
-                    <div key={b.id} className="row-card">
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: 14.5, color: '#fff' }}>
-                          {b.guest_name} <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>· {b.service_name}</span>
-                        </div>
-                        <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-                          {new Date(b.start_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} ·{' '}
-                          <a
-                            href={`https://wa.me/55${b.guest_phone.replace(/^55/, '')}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{ color: '#6ee7b7', textDecoration: 'none' }}
-                          >
-                            {b.guest_phone}
-                          </a>
-                          {b.notes ? ` · ${b.notes}` : ''}
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <span className="status-badge" style={{ background: st.bg, color: st.color, border: `1px solid ${st.border}` }}>
-                          {st.label}
-                        </span>
-                        <button type="button" className="icon-btn" title="Confirmar" onClick={() => void setRowStatus('minisite_bookings', b.id, 'confirmed')}>
-                          <CheckCircle2 size={15} />
-                        </button>
-                        <button type="button" className="icon-btn" title="Cancelar" onClick={() => void setRowStatus('minisite_bookings', b.id, 'cancelled')}>
-                          <XCircle size={15} />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )
-          ) : filteredLeads.length === 0 ? (
-            <p style={{ margin: '8px 0', fontSize: 13, color: 'var(--text-muted)' }}>Nenhum lead encontrado.</p>
+        {tab === 'bookings' ? (
+          filteredBookings.length === 0 ? (
+            <p style={{ margin: '8px 0', fontSize: 13, color: 'var(--text-muted)' }}>Nenhum agendamento encontrado.</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {filteredLeads.map((l) => {
-                const st = STATUS_STYLE[l.status] ?? STATUS_STYLE.new;
+              {filteredBookings.map((b) => {
+                const st = STATUS_STYLE[b.status] ?? STATUS_STYLE.pending;
                 return (
-                  <div key={l.id} className="row-card">
+                  <div key={b.id} className="row-card">
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 14.5, color: '#fff' }}>
-                        {l.name} <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>· {l.service_name || 'Contato'}</span>
+                        {b.guest_name} <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>· {b.service_name}</span>
                       </div>
                       <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-                        {l.phone}
-                        {l.preferred_date ? ` · ${l.preferred_date}${l.preferred_time ? ` ${l.preferred_time}` : ''}` : ''}
-                        {l.notes ? ` · ${l.notes.slice(0, 120)}` : ''}
+                        {new Date(b.start_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} ·{' '}
+                        <a
+                          href={`https://wa.me/55${b.guest_phone.replace(/^55/, '')}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: '#6ee7b7', textDecoration: 'none' }}
+                        >
+                          {b.guest_phone}
+                        </a>
+                        {b.notes ? ` · ${b.notes}` : ''}
                       </div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <span className="status-badge" style={{ background: st.bg, color: st.color, border: `1px solid ${st.border}` }}>
                         {st.label}
                       </span>
-                      <button type="button" className="icon-btn" title="Confirmar" onClick={() => void setRowStatus('minisite_leads', l.id, 'confirmed')}>
+                      <button type="button" className="icon-btn" title="Confirmar" onClick={() => void setRowStatus('minisite_bookings', b.id, 'confirmed')}>
                         <CheckCircle2 size={15} />
                       </button>
-                      <button type="button" className="icon-btn" title="Cancelar" onClick={() => void setRowStatus('minisite_leads', l.id, 'cancelled')}>
+                      <button type="button" className="icon-btn" title="Cancelar" onClick={() => void setRowStatus('minisite_bookings', b.id, 'cancelled')}>
                         <XCircle size={15} />
                       </button>
                     </div>
@@ -409,9 +485,42 @@ export function AdminPanel({
                 );
               })}
             </div>
-          )}
-        </div>
-      )}
+          )
+        ) : filteredLeads.length === 0 ? (
+          <p style={{ margin: '8px 0', fontSize: 13, color: 'var(--text-muted)' }}>Nenhum lead encontrado.</p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {filteredLeads.map((l) => {
+              const st = STATUS_STYLE[l.status] ?? STATUS_STYLE.new;
+              return (
+                <div key={l.id} className="row-card">
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 14.5, color: '#fff' }}>
+                      {l.name} <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>· {l.service_name || 'Contato'}</span>
+                    </div>
+                    <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+                      {l.phone}
+                      {l.preferred_date ? ` · ${l.preferred_date}${l.preferred_time ? ` ${l.preferred_time}` : ''}` : ''}
+                      {l.notes ? ` · ${l.notes.slice(0, 120)}` : ''}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span className="status-badge" style={{ background: st.bg, color: st.color, border: `1px solid ${st.border}` }}>
+                      {st.label}
+                    </span>
+                    <button type="button" className="icon-btn" title="Confirmar" onClick={() => void setRowStatus('minisite_leads', l.id, 'confirmed')}>
+                      <CheckCircle2 size={15} />
+                    </button>
+                    <button type="button" className="icon-btn" title="Cancelar" onClick={() => void setRowStatus('minisite_leads', l.id, 'cancelled')}>
+                      <XCircle size={15} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

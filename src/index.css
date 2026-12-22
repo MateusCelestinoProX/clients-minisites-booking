@@ -655,6 +655,55 @@ body,
   margin-bottom: 12px;
 }
 
+.mcp-login-stage {
+  flex: 1;
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 12px;
+}
+
+.mcp-login-glass {
+  width: 100%;
+  max-width: 390px;
+  padding: 36px 30px 32px;
+  border-radius: 26px;
+  background: rgba(14, 16, 26, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(34px) saturate(170%);
+  -webkit-backdrop-filter: blur(34px) saturate(170%);
+  box-shadow:
+    0 32px 96px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+}
+
+.mcp-login-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: #fff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+}
+
+.mcp-login-title {
+  margin: 0 0 22px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
 @media (max-width: 1040px) {
   .booking-shell {
     grid-template-columns: 1fr;
