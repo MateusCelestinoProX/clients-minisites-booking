@@ -147,12 +147,13 @@ body,
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   overflow: hidden;
   display: grid;
-  grid-template-columns: 310px 1fr 330px;
+  grid-template-columns: 300px minmax(0, 1fr) 320px;
   min-height: 620px;
 }
 
 .booking-col {
-  padding: 28px;
+  padding: 26px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -306,7 +307,7 @@ body,
 
 .cal-weekdays {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 8px;
 }
@@ -323,15 +324,18 @@ body,
 
 .cal-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
   flex: 1;
+  align-content: start;
 }
 
 .cal-day {
   position: relative;
+  width: 100%;
+  min-width: 0;
   aspect-ratio: 1 / 1;
-  min-height: 44px;
+  min-height: 40px;
   border-radius: 14px;
   border: 1px solid transparent;
   background: rgba(255, 255, 255, 0.035);
