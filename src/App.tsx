@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Calendar, LayoutDashboard, Scissors, Sparkles } from 'lucide-react';
 import { AdminPanel } from './components/AdminPanel';
 import { BookingExperience } from './components/BookingExperience';
 import { DEFAULT_TENANTS, loadTenants, type MinisiteTenant } from './lib/minisites';
@@ -32,11 +31,12 @@ export default function App() {
     [tenants, route.slug],
   );
 
-  const navigate = (mode: 'book' | 'admin', slug: string) => {
-    const url = mode === 'admin' ? '/admin' : `/book/${slug}`;
-    window.history.pushState({}, '', url);
-    setRoute({ mode, slug });
-  };
+  useEffect(() => {
+    document.title =
+      route.mode === 'admin'
+        ? 'Admin · Multi-Tenant Schedule'
+        : `Agendamento · ${activeTenant.name}`;
+  }, [route.mode, activeTenant.name]);
 
   const rootStyle = {
     '--accent': activeTenant.accentHex,
@@ -49,40 +49,6 @@ export default function App() {
       <div className="ambient-grid" />
 
       <div className="app-container">
-        <header className="topbar">
-          <button
-            type="button"
-            className="brand-chip"
-            style={{ cursor: 'pointer' }}
-            onClick={() => navigate('book', activeTenant.slug)}
-          >
-            <span className="brand-dot" />
-            <span>Liquid Glass Schedule</span>
-          </button>
-
-          <nav className="top-actions" aria-label="Navegação de agendas">
-            {tenants.map((t) => (
-              <button
-                key={t.slug}
-                type="button"
-                className={`pill-link ${route.mode === 'book' && route.slug === t.slug ? 'is-active' : ''}`}
-                onClick={() => navigate('book', t.slug)}
-              >
-                {t.category === 'barber' ? <Scissors size={13} /> : <Sparkles size={13} />}
-                <span>{t.category === 'barber' ? 'Barber' : 'Tattoo'}</span>
-              </button>
-            ))}
-            <button
-              type="button"
-              className={`pill-link ${route.mode === 'admin' ? 'is-active' : ''}`}
-              onClick={() => navigate('admin', activeTenant.slug)}
-            >
-              {route.mode === 'admin' ? <Calendar size={13} /> : <LayoutDashboard size={13} />}
-              <span>{route.mode === 'admin' ? 'Admin' : 'Painel Admin'}</span>
-            </button>
-          </nav>
-        </header>
-
         {route.mode === 'admin' ? (
           <AdminPanel
             tenants={tenants}
@@ -90,6 +56,8 @@ export default function App() {
             onChangeSlug={(slug) => setRoute({ mode: 'admin', slug })}
           />
         ) : (
+          /* Client-side view: 100% isolated to the single tenant.
+             ZERO cross-niche switcher, ZERO admin links, ZERO multi-tenant exposure. */
           <BookingExperience key={activeTenant.slug} tenant={activeTenant} />
         )}
       </div>

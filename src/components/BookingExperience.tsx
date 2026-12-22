@@ -273,7 +273,7 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
         <div className="meta-line">
           <Clock size={14} />
           <span>
-            {String(tenant.startHour).padStart(2, '0')}:00 às {String(tenant.endHour).padStart(2, '0')}:00 · Sem pagamento online
+            {String(tenant.startHour).padStart(2, '0')}:00 às {String(tenant.endHour).padStart(2, '0')}:00
           </span>
         </div>
 
@@ -440,7 +440,7 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
                   3. Confirmar reserva
                 </h2>
                 <div className="day-sub" style={{ margin: 0 }}>
-                  Sem chat e sem pagamento antecipado
+                  Preencha seus dados para finalizar
                 </div>
               </div>
             </div>
