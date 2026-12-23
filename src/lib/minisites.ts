@@ -8,6 +8,10 @@ export interface TenantService {
   priceLabel: string;
 }
 
+export type SlotInterval = 15 | 30 | 45 | 60;
+
+export const SLOT_INTERVALS: SlotInterval[] = [15, 30, 45, 60];
+
 export interface MinisiteTenant {
   id: string;
   slug: string;
@@ -19,9 +23,14 @@ export interface MinisiteTenant {
   accentSoft: string;
   bookingEnabled: boolean;
   workingDays: number[]; // 0=Dom .. 6=Sab
+  startTime: string; // "HH:MM"
+  endTime: string; // "HH:MM"
   startHour: number;
   endHour: number;
-  slotMin: number;
+  slotMin: SlotInterval;
+  lunchEnabled: boolean;
+  lunchStart: string; // "HH:MM"
+  lunchEnd: string; // "HH:MM"
   services: TenantService[];
   siteUrl: string;
 }
@@ -86,9 +95,14 @@ export const DEFAULT_TENANTS: MinisiteTenant[] = [
     accentSoft: 'rgba(245, 158, 11, 0.16)',
     bookingEnabled: true,
     workingDays: [1, 2, 3, 4, 5, 6],
+    startTime: '09:00',
+    endTime: '20:00',
     startHour: 9,
     endHour: 20,
     slotMin: 30,
+    lunchEnabled: true,
+    lunchStart: '12:00',
+    lunchEnd: '13:30',
     siteUrl: 'https://barber-studio-schedule.vercel.app/',
     services: [
       { id: 'fade', name: 'Corte Degradê', description: 'Taper, low, mid ou high fade na régua com acabamento na navalha.', durationMin: 40, priceLabel: 'Sem pagamento online' },
@@ -108,9 +122,14 @@ export const DEFAULT_TENANTS: MinisiteTenant[] = [
     accentSoft: 'rgba(239, 68, 68, 0.16)',
     bookingEnabled: true,
     workingDays: [1, 2, 3, 4, 5, 6],
+    startTime: '10:00',
+    endTime: '20:00',
     startHour: 10,
     endHour: 20,
     slotMin: 60,
+    lunchEnabled: true,
+    lunchStart: '12:00',
+    lunchEnd: '13:30',
     siteUrl: 'https://tatuador-studio-pro-schedule.vercel.app/',
     services: [
       { id: 'briefing', name: 'Avaliação & Briefing', description: 'Alinhamento de arte, local do corpo, tamanho e orçamento.', durationMin: 30, priceLabel: 'Sem compromisso' },
@@ -120,6 +139,17 @@ export const DEFAULT_TENANTS: MinisiteTenant[] = [
     ],
   },
 ];
+
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function normalizeSlotInterval(val: unknown, fallback: SlotInterval): SlotInterval {
+  const n = Number(val);
+  return SLOT_INTERVALS.includes(n as SlotInterval) ? (n as SlotInterval) : fallback;
+}
+
+function normalizeTimeStr(val: unknown, fallback: string): string {
+  return typeof val === 'string' && TIME_RE.test(val) ? val : fallback;
+}
 
 export async function loadTenants(): Promise<MinisiteTenant[]> {
   const sb = getSupabase();
@@ -134,8 +164,13 @@ export async function loadTenants(): Promise<MinisiteTenant[]> {
   return data.map((row) => {
     const base = DEFAULT_TENANTS.find((d) => d.slug === row.slug) ?? DEFAULT_TENANTS[0];
     const wh = (row.working_hours_json || {}) as Record<string, unknown>;
-    const startH = Number(String(wh.start || '09:00').split(':')[0]) || base.startHour;
-    const endH = Number(String(wh.end || '20:00').split(':')[0]) || base.endHour;
+    const startTime = normalizeTimeStr(wh.start, base.startTime);
+    const endTime = normalizeTimeStr(wh.end, base.endTime);
+    const startH = Number(startTime.split(':')[0]) || base.startHour;
+    const endH = Number(endTime.split(':')[0]) || base.endHour;
+    const rawDays = Array.isArray(wh.days)
+      ? Array.from(new Set((wh.days as unknown[]).map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))).sort((a, b) => a - b)
+      : base.workingDays;
     const hex = String(row.accent_hex || base.accentHex);
     return {
       ...base,
@@ -146,10 +181,15 @@ export async function loadTenants(): Promise<MinisiteTenant[]> {
       accentHex: hex,
       accentSoft: `${hex}28`,
       bookingEnabled: Boolean(row.booking_enabled ?? true),
-      workingDays: Array.isArray(wh.days) ? (wh.days as number[]) : base.workingDays,
+      workingDays: rawDays.length > 0 ? rawDays : base.workingDays,
+      startTime,
+      endTime,
       startHour: startH,
       endHour: endH,
-      slotMin: Number(wh.slot_min || base.slotMin),
+      slotMin: normalizeSlotInterval(wh.slot_min, base.slotMin),
+      lunchEnabled: typeof wh.lunch_enabled === 'boolean' ? wh.lunch_enabled : base.lunchEnabled,
+      lunchStart: normalizeTimeStr(wh.lunch_start, base.lunchStart),
+      lunchEnd: normalizeTimeStr(wh.lunch_end, base.lunchEnd),
       siteUrl: String((row.metadata as Record<string, unknown> | undefined)?.site_url || base.siteUrl),
     };
   });

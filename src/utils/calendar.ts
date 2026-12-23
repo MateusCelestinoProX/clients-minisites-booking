@@ -46,24 +46,36 @@ export function formatLongDatePt(d: Date): string {
   });
 }
 
+function toMinutes(hhmm: string, fallback: number): number {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hhmm);
+  if (!m) return fallback;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
 export function generateDaySlots(day: Date, tenant: MinisiteTenant, durationMin: number): SlotItem[] {
   const now = new Date();
   const items: SlotItem[] = [];
-  const step = Math.max(20, Math.min(60, tenant.slotMin || 30));
-  const startTotal = tenant.startHour * 60;
-  const endTotal = tenant.endHour * 60;
+  const allowedSteps = [15, 30, 45, 60];
+  const step = allowedSteps.includes(tenant.slotMin) ? tenant.slotMin : 30;
+  const startTotal = toMinutes(tenant.startTime, tenant.startHour * 60);
+  const endTotal = toMinutes(tenant.endTime, tenant.endHour * 60);
+  const lunchStart = toMinutes(tenant.lunchStart, 12 * 60);
+  const lunchEnd = toMinutes(tenant.lunchEnd, 13 * 60 + 30);
+  const dayOpen = tenant.workingDays.includes(day.getDay());
+
+  if (!dayOpen || endTotal <= startTotal) return items;
 
   for (let mins = startTotal; mins + durationMin <= endTotal; mins += step) {
+    const overlapsLunch = tenant.lunchEnabled && lunchEnd > lunchStart && mins < lunchEnd && mins + durationMin > lunchStart;
+    if (overlapsLunch) continue;
     const h = Math.floor(mins / 60);
     const mi = mins % 60;
     const slotStart = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, mi, 0, 0);
     const slotEnd = new Date(slotStart.getTime() + durationMin * 60 * 1000);
     const label = `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
     const period: SlotItem['period'] = h < 12 ? 'manha' : h < 18 ? 'tarde' : 'noite';
-    // Respect working days and 30min lead buffer for today
-    const available =
-      tenant.workingDays.includes(day.getDay()) &&
-      slotStart.getTime() > now.getTime() + 30 * 60 * 1000;
+    // Respect 30min lead buffer for today
+    const available = slotStart.getTime() > now.getTime() + 30 * 60 * 1000;
     items.push({ label, start: slotStart, end: slotEnd, period, available });
   }
   return items;

@@ -273,7 +273,8 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
         <div className="meta-line">
           <Clock size={14} />
           <span>
-            {String(tenant.startHour).padStart(2, '0')}:00 às {String(tenant.endHour).padStart(2, '0')}:00
+            {tenant.startTime} às {tenant.endTime} · {tenant.slotMin} min
+            {tenant.lunchEnabled ? ` · Almoço ${tenant.lunchStart}–${tenant.lunchEnd}` : ''}
           </span>
         </div>
 

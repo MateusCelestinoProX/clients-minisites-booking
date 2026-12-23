@@ -14,31 +14,18 @@
       "file_type": "code",
       "norm_label": "minisitebooking",
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L45"
+      "source_location": "L54"
     },
     {
-      "id": "src_lib_minisites_minisitelead",
-      "label": "MinisiteLead",
+      "id": "src_lib_minisites_slotinterval",
+      "label": "SlotInterval",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
       "community_name": "minisites.ts",
       "file_type": "code",
-      "norm_label": "minisitelead",
-      "source_file": "src/lib/minisites.ts",
-      "source_location": "L29"
-    },
-    {
-      "id": "src_lib_minisites_minisitetenant",
-      "label": "MinisiteTenant",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
-      "file_type": "code",
-      "norm_label": "minisitetenant",
+      "norm_label": "slotinterval",
       "source_file": "src/lib/minisites.ts",
       "source_location": "L11"
     },
@@ -56,6 +43,32 @@
       "source_location": "L3"
     },
     {
+      "id": "src_lib_minisites_minisitelead",
+      "label": "MinisiteLead",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "AdminPanel.tsx",
+      "file_type": "code",
+      "norm_label": "minisitelead",
+      "source_file": "src/lib/minisites.ts",
+      "source_location": "L38"
+    },
+    {
+      "id": "src_lib_minisites_minisitetenant",
+      "label": "MinisiteTenant",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "AdminPanel.tsx",
+      "file_type": "code",
+      "norm_label": "minisitetenant",
+      "source_file": "src/lib/minisites.ts",
+      "source_location": "L15"
+    },
+    {
       "id": "src_utils_calendar_slotitem",
       "label": "SlotItem",
       "_callable": true,
@@ -69,66 +82,6 @@
       "source_location": "L3"
     },
     {
-      "id": "src_app_app",
-      "label": "App()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
-      "file_type": "code",
-      "norm_label": "app()",
-      "source_file": "src/App.tsx",
-      "source_location": "L19"
-    },
-    {
-      "id": "src_app_readroute",
-      "label": "readRoute()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
-      "file_type": "code",
-      "norm_label": "readroute()",
-      "source_file": "src/App.tsx",
-      "source_location": "L7"
-    },
-    {
-      "id": "src_components_adminpanel_adminpanel",
-      "label": "AdminPanel()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
-      "file_type": "code",
-      "norm_label": "adminpanel()",
-      "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L29"
-    },
-    {
-      "id": "src_components_adminpanel_adminpanel_handlelogin",
-      "label": "handleLogin()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
-      "file_type": "code",
-      "norm_label": "handlelogin()",
-      "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L125"
-    },
-    {
-      "id": "src_components_adminpanel_adminpanel_setrowstatus",
-      "label": "setRowStatus()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
-      "file_type": "code",
-      "norm_label": "setrowstatus()",
-      "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L119"
-    },
-    {
       "id": "src_lib_minisites_getsupabase",
       "label": "getSupabase()",
       "_callable": true,
@@ -138,7 +91,7 @@
       "file_type": "code",
       "norm_label": "getsupabase()",
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L67"
+      "source_location": "L76"
     },
     {
       "id": "src_lib_minisites_loadtenants",
@@ -150,7 +103,31 @@
       "file_type": "code",
       "norm_label": "loadtenants()",
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L124"
+      "source_location": "L154"
+    },
+    {
+      "id": "src_lib_minisites_normalizeslotinterval",
+      "label": "normalizeSlotInterval()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "minisites.ts",
+      "file_type": "code",
+      "norm_label": "normalizeslotinterval()",
+      "source_file": "src/lib/minisites.ts",
+      "source_location": "L145"
+    },
+    {
+      "id": "src_lib_minisites_normalizetimestr",
+      "label": "normalizeTimeStr()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "minisites.ts",
+      "file_type": "code",
+      "norm_label": "normalizetimestr()",
+      "source_file": "src/lib/minisites.ts",
+      "source_location": "L150"
     },
     {
       "id": "src_components_bookingexperience_bookingexperience",
@@ -174,7 +151,7 @@
       "file_type": "code",
       "norm_label": "formatphonebr()",
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L158"
+      "source_location": "L198"
     },
     {
       "id": "src_utils_calendar_buildgooglecalendarurl",
@@ -186,7 +163,7 @@
       "file_type": "code",
       "norm_label": "buildgooglecalendarurl()",
       "source_file": "src/utils/calendar.ts",
-      "source_location": "L72"
+      "source_location": "L84"
     },
     {
       "id": "src_utils_calendar_buildmonthgrid",
@@ -210,7 +187,7 @@
       "file_type": "code",
       "norm_label": "downloadicsfile()",
       "source_file": "src/utils/calendar.ts",
-      "source_location": "L84"
+      "source_location": "L96"
     },
     {
       "id": "src_utils_calendar_formatlongdatept",
@@ -234,7 +211,7 @@
       "file_type": "code",
       "norm_label": "generatedayslots()",
       "source_file": "src/utils/calendar.ts",
-      "source_location": "L49"
+      "source_location": "L55"
     },
     {
       "id": "src_utils_calendar_issameday",
@@ -273,37 +250,112 @@
       "source_location": "L34"
     },
     {
-      "id": "src_app",
-      "label": "App.tsx",
+      "id": "src_utils_calendar_tominutes",
+      "label": "toMinutes()",
+      "_callable": true,
       "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
+      "community": 3,
+      "community_name": "BookingExperience.tsx",
       "file_type": "code",
-      "norm_label": "app.tsx",
+      "norm_label": "tominutes()",
+      "source_file": "src/utils/calendar.ts",
+      "source_location": "L49"
+    },
+    {
+      "id": "src_components_adminpanel_adminpanel",
+      "label": "AdminPanel()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "AdminPanel",
+      "file_type": "code",
+      "norm_label": "adminpanel()",
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L66"
+    },
+    {
+      "id": "src_components_adminpanel_adminpanel_handlelogin",
+      "label": "handleLogin()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "AdminPanel",
+      "file_type": "code",
+      "norm_label": "handlelogin()",
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L183"
+    },
+    {
+      "id": "src_components_adminpanel_adminpanel_handlelogout",
+      "label": "handleLogout()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "AdminPanel",
+      "file_type": "code",
+      "norm_label": "handlelogout()",
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L212"
+    },
+    {
+      "id": "src_components_adminpanel_adminpanel_setrowstatus",
+      "label": "setRowStatus()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "AdminPanel",
+      "file_type": "code",
+      "norm_label": "setrowstatus()",
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L170"
+    },
+    {
+      "id": "src_components_adminpanel_makedemobookings",
+      "label": "makeDemoBookings()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "AdminPanel",
+      "file_type": "code",
+      "norm_label": "makedemobookings()",
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L35"
+    },
+    {
+      "id": "src_components_adminpanel_makedemoleads",
+      "label": "makeDemoLeads()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "AdminPanel",
+      "file_type": "code",
+      "norm_label": "makedemoleads()",
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L54"
+    },
+    {
+      "id": "src_app_app",
+      "label": "App()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "App.tsx",
+      "file_type": "code",
+      "norm_label": "app()",
       "source_file": "src/App.tsx",
-      "source_location": "L1"
+      "source_location": "L18"
     },
     {
-      "id": "src_components_adminpanel",
-      "label": "AdminPanel.tsx",
+      "id": "src_app_readroute",
+      "label": "readRoute()",
+      "_callable": true,
       "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
+      "community": 9,
+      "community_name": "App.tsx",
       "file_type": "code",
-      "norm_label": "adminpanel.tsx",
-      "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_components_adminpanel_status_style",
-      "label": "STATUS_STYLE",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
-      "file_type": "code",
-      "norm_label": "status_style",
-      "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L21"
+      "norm_label": "readroute()",
+      "source_file": "src/App.tsx",
+      "source_location": "L6"
     },
     {
       "id": "src_lib_minisites",
@@ -325,61 +377,17 @@
       "file_type": "code",
       "norm_label": "default_tenants",
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L77"
+      "source_location": "L86"
     },
     {
-      "id": "src_lib_minisites_issupabaseconfigured",
-      "label": "isSupabaseConfigured",
+      "id": "src_lib_minisites_slot_intervals",
+      "label": "SLOT_INTERVALS",
       "_origin": "ast",
       "community": 0,
       "community_name": "minisites.ts",
       "file_type": "code",
-      "norm_label": "issupabaseconfigured",
+      "norm_label": "slot_intervals",
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L63"
-    },
-    {
-      "id": "src_main",
-      "label": "main.tsx",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
-      "file_type": "code",
-      "norm_label": "main.tsx",
-      "source_file": "src/main.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "ref_lucide_react",
-      "label": "lucide-react",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
-      "file_type": "concept",
-      "norm_label": "lucide-react",
-      "source_file": "package.json",
-      "source_location": "L14"
-    },
-    {
-      "id": "ref_react",
-      "label": "react",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
-      "file_type": "concept",
-      "norm_label": "react",
-      "source_file": "package.json",
-      "source_location": "L15"
-    },
-    {
-      "id": "ref_supabase_supabase_js",
-      "label": "@supabase/supabase-js",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "minisites.ts",
-      "file_type": "concept",
-      "norm_label": "@supabase/supabase-js",
-      "source_file": "package.json",
       "source_location": "L13"
     },
     {
@@ -581,6 +589,39 @@
       "source_location": "L19"
     },
     {
+      "id": "src_components_adminpanel",
+      "label": "AdminPanel.tsx",
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "AdminPanel.tsx",
+      "file_type": "code",
+      "norm_label": "adminpanel.tsx",
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_components_adminpanel_status_style",
+      "label": "STATUS_STYLE",
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "AdminPanel.tsx",
+      "file_type": "code",
+      "norm_label": "status_style",
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L27"
+    },
+    {
+      "id": "src_lib_minisites_issupabaseconfigured",
+      "label": "isSupabaseConfigured",
+      "_origin": "ast",
+      "community": 10,
+      "community_name": "AdminPanel.tsx",
+      "file_type": "code",
+      "norm_label": "issupabaseconfigured",
+      "source_file": "src/lib/minisites.ts",
+      "source_location": "L72"
+    },
+    {
       "id": "package",
       "label": "package.json",
       "_origin": "ast",
@@ -702,6 +743,17 @@
       "source_location": "L1"
     },
     {
+      "id": "ref_lucide_react",
+      "label": "lucide-react",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "concept",
+      "norm_label": "lucide-react",
+      "source_file": "package.json",
+      "source_location": "L14"
+    },
+    {
       "id": "ref_react_dom",
       "label": "react-dom",
       "_origin": "ast",
@@ -711,6 +763,17 @@
       "norm_label": "react-dom",
       "source_file": "package.json",
       "source_location": "L16"
+    },
+    {
+      "id": "ref_supabase_supabase_js",
+      "label": "@supabase/supabase-js",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "package.json",
+      "file_type": "concept",
+      "norm_label": "@supabase/supabase-js",
+      "source_file": "package.json",
+      "source_location": "L13"
     },
     {
       "id": "ref_types_react",
@@ -1019,6 +1082,39 @@
       "norm_label": "vite-env.d.ts",
       "source_file": "src/vite-env.d.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "src_app",
+      "label": "App.tsx",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "App.tsx",
+      "file_type": "code",
+      "norm_label": "app.tsx",
+      "source_file": "src/App.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_main",
+      "label": "main.tsx",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "App.tsx",
+      "file_type": "code",
+      "norm_label": "main.tsx",
+      "source_file": "src/main.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_react",
+      "label": "react",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "App.tsx",
+      "file_type": "concept",
+      "norm_label": "react",
+      "source_file": "package.json",
+      "source_location": "L15"
     }
   ],
   "links": [
@@ -1031,7 +1127,31 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/App.tsx",
-      "source_location": "L24",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_adminpanel_adminpanel",
+      "target": "src_components_adminpanel_makedemobookings",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L111",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_adminpanel_adminpanel",
+      "target": "src_components_adminpanel_makedemoleads",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L112",
       "weight": 1.0
     },
     {
@@ -1043,7 +1163,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L50",
+      "source_location": "L94",
       "weight": 1.0
     },
     {
@@ -1115,7 +1235,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/BookingExperience.tsx",
-      "source_location": "L348",
+      "source_location": "L349",
       "weight": 1.0
     },
     {
@@ -1139,7 +1259,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/BookingExperience.tsx",
-      "source_location": "L480",
+      "source_location": "L481",
       "weight": 1.0
     },
     {
@@ -1175,7 +1295,43 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L125",
+      "source_location": "L155",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_minisites_loadtenants",
+      "target": "src_lib_minisites_normalizetimestr",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/minisites.ts",
+      "source_location": "L167",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_minisites_loadtenants",
+      "target": "src_lib_minisites_normalizeslotinterval",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/minisites.ts",
+      "source_location": "L189",
+      "weight": 1.0
+    },
+    {
+      "source": "src_utils_calendar_generatedayslots",
+      "target": "src_utils_calendar_tominutes",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/utils/calendar.ts",
+      "source_location": "L60",
       "weight": 1.0
     },
     {
@@ -1187,7 +1343,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L119",
+      "source_location": "L170",
       "weight": 1.0
     },
     {
@@ -1307,7 +1463,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/App.tsx",
-      "source_location": "L3",
+      "source_location": "L2",
       "weight": 1.0
     },
     {
@@ -1319,7 +1475,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/App.tsx",
-      "source_location": "L4",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -1331,7 +1487,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/App.tsx",
-      "source_location": "L5",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -1343,7 +1499,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/App.tsx",
-      "source_location": "L5",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -1355,7 +1511,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/App.tsx",
-      "source_location": "L5",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -1367,7 +1523,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L13",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -1379,7 +1535,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L13",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -1391,7 +1547,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L13",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -1403,7 +1559,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L13",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -1415,7 +1571,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L13",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -1636,7 +1792,7 @@
     },
     {
       "source": "src_app",
-      "target": "ref_lucide_react",
+      "target": "src_components_adminpanel",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -1648,7 +1804,7 @@
     },
     {
       "source": "src_app",
-      "target": "src_components_adminpanel",
+      "target": "src_components_bookingexperience",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -1660,18 +1816,6 @@
     },
     {
       "source": "src_app",
-      "target": "src_components_bookingexperience",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/App.tsx",
-      "source_location": "L4",
-      "weight": 1.0
-    },
-    {
-      "source": "src_app",
       "target": "src_lib_minisites",
       "relation": "imports_from",
       "_origin": "ast",
@@ -1679,7 +1823,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/App.tsx",
-      "source_location": "L5",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -1703,7 +1847,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L13",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -2067,7 +2211,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/App.tsx",
-      "source_location": "L19",
+      "source_location": "L18",
       "weight": 1.0
     },
     {
@@ -2078,7 +2222,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/App.tsx",
-      "source_location": "L7",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -2089,7 +2233,29 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L21",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_adminpanel",
+      "target": "src_components_adminpanel_makedemobookings",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L35",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_adminpanel",
+      "target": "src_components_adminpanel_makedemoleads",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L54",
       "weight": 1.0
     },
     {
@@ -2100,7 +2266,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L29",
+      "source_location": "L66",
       "weight": 1.0
     },
     {
@@ -2111,7 +2277,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/AdminPanel.tsx",
-      "source_location": "L125",
+      "source_location": "L183",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_adminpanel_adminpanel",
+      "target": "src_components_adminpanel_adminpanel_handlelogout",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/components/AdminPanel.tsx",
+      "source_location": "L212",
       "weight": 1.0
     },
     {
@@ -2127,7 +2304,7 @@
     },
     {
       "source": "src_lib_minisites",
-      "target": "src_lib_minisites_minisitetenant",
+      "target": "src_lib_minisites_slotinterval",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -2138,13 +2315,57 @@
     },
     {
       "source": "src_lib_minisites",
+      "target": "src_lib_minisites_slot_intervals",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/minisites.ts",
+      "source_location": "L13",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_minisites",
+      "target": "src_lib_minisites_normalizeslotinterval",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/minisites.ts",
+      "source_location": "L145",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_minisites",
+      "target": "src_lib_minisites_minisitetenant",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/minisites.ts",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_minisites",
+      "target": "src_lib_minisites_normalizetimestr",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/minisites.ts",
+      "source_location": "L150",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_minisites",
       "target": "src_lib_minisites_loadtenants",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L124",
+      "source_location": "L154",
       "weight": 1.0
     },
     {
@@ -2155,18 +2376,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L158",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_minisites",
-      "target": "src_lib_minisites_minisitelead",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/lib/minisites.ts",
-      "source_location": "L29",
+      "source_location": "L198",
       "weight": 1.0
     },
     {
@@ -2182,13 +2392,24 @@
     },
     {
       "source": "src_lib_minisites",
+      "target": "src_lib_minisites_minisitelead",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/minisites.ts",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_minisites",
       "target": "src_lib_minisites_minisitebooking",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L45",
+      "source_location": "L54",
       "weight": 1.0
     },
     {
@@ -2199,7 +2420,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L63",
+      "source_location": "L72",
       "weight": 1.0
     },
     {
@@ -2210,7 +2431,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L67",
+      "source_location": "L76",
       "weight": 1.0
     },
     {
@@ -2221,7 +2442,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/minisites.ts",
-      "source_location": "L77",
+      "source_location": "L86",
       "weight": 1.0
     },
     {
@@ -2314,7 +2535,7 @@
     },
     {
       "source": "src_utils_calendar",
-      "target": "src_utils_calendar_generatedayslots",
+      "target": "src_utils_calendar_tominutes",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -2325,13 +2546,24 @@
     },
     {
       "source": "src_utils_calendar",
+      "target": "src_utils_calendar_generatedayslots",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/utils/calendar.ts",
+      "source_location": "L55",
+      "weight": 1.0
+    },
+    {
+      "source": "src_utils_calendar",
       "target": "src_utils_calendar_buildgooglecalendarurl",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/calendar.ts",
-      "source_location": "L72",
+      "source_location": "L84",
       "weight": 1.0
     },
     {
@@ -2342,7 +2574,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/calendar.ts",
-      "source_location": "L84",
+      "source_location": "L96",
       "weight": 1.0
     },
     {
@@ -2607,9 +2839,10 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "src/App.tsx",
-      "source_location": "L20",
+      "source_location": "L19",
       "weight": 1.0
     }
   ],
-  "hyperedges": []
+  "hyperedges": [],
+  "built_at_commit": "dfa6d476d5a8ffa957ac538ef2fefebb05e3f1da"
 }
