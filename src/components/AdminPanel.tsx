@@ -76,7 +76,7 @@ export function AdminPanel({
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [query, setQuery] = useState('');
   const [email, setEmail] = useState(MOCK_ADMIN_EMAIL);
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState(MOCK_ADMIN_PASS);
   const [showPass, setShowPass] = useState(false);
   const [sessionEmail, setSessionEmail] = useState<string | null>(() => {
     try {
