@@ -48,8 +48,15 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
   const [selectedSlot, setSelectedSlot] = useState<SlotItem | null>(null);
   const [step, setStep] = useState<'slots' | 'form'>('slots');
 
-  const [guestName, setGuestName] = useState('');
-  const [guestPhone, setGuestPhone] = useState('');
+  const [guestName, setGuestName] = useState(() => {
+    try { return new URLSearchParams(window.location.search).get('nome') || ''; } catch { return ''; }
+  });
+  const [guestPhone, setGuestPhone] = useState(() => {
+    try {
+      const raw = new URLSearchParams(window.location.search).get('tel') || '';
+      return raw ? formatPhoneBR(raw) : '';
+    } catch { return ''; }
+  });
   const [guestNotes, setGuestNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -112,7 +119,23 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
     try {
       const sb = getSupabase();
       let persisted = false;
-      if (sb && isSupabaseConfigured && !tenant.id.startsWith('local-')) {
+      if (tenant.slug === 'tattoo-schedule') {
+        const syncRes = await fetch('https://tatuador-studio-pro-schedule.vercel.app/api/booking-sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tenantSlug: tenant.slug,
+            guestName: cleanName,
+            guestPhone: cleanPhone,
+            startAt: selectedSlot.start.toISOString(),
+            endAt: selectedSlot.end.toISOString(),
+            durationMin: bookingDurationMin,
+            notes: guestNotes.trim(),
+          }),
+        });
+        if (!syncRes.ok) throw new Error('booking_sync_failed');
+        persisted = true;
+      } else if (sb && isSupabaseConfigured && !tenant.id.startsWith('local-')) {
         const [bRes, lRes] = await Promise.all([
           sb.from('minisite_bookings').insert({
             tenant_id: tenant.id,
