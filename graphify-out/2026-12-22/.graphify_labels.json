@@ -7,6 +7,7 @@
   "5": "devDependencies",
   "6": "dependencies",
   "7": "vite-env.d.ts",
-  "8": "AdminPanel.tsx",
-  "9": "App.tsx"
+  "8": "AdminPanel",
+  "9": "App.tsx",
+  "10": "AdminPanel.tsx"
 }

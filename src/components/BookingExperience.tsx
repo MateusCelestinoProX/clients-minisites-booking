@@ -45,7 +45,6 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
     }
     return base;
   });
-  const [selectedServiceId, setSelectedServiceId] = useState<string>(tenant.services[0]?.id ?? '');
   const [selectedSlot, setSelectedSlot] = useState<SlotItem | null>(null);
   const [step, setStep] = useState<'slots' | 'form'>('slots');
 
@@ -56,23 +55,19 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<{
     name: string;
-    service: string;
     durationMin: number;
     start: Date;
     end: Date;
     persisted: boolean;
   } | null>(null);
 
-  const activeService = useMemo(
-    () => tenant.services.find((s) => s.id === selectedServiceId) ?? tenant.services[0],
-    [tenant.services, selectedServiceId],
-  );
+  const bookingDurationMin = tenant.slotMin;
 
   const monthCells = useMemo(() => buildMonthGrid(monthCursor), [monthCursor]);
 
   const slots = useMemo(
-    () => generateDaySlots(selectedDay, tenant, activeService.durationMin),
-    [selectedDay, tenant, activeService.durationMin],
+    () => generateDaySlots(selectedDay, tenant, bookingDurationMin),
+    [selectedDay, tenant, bookingDurationMin],
   );
 
   const groupedSlots = useMemo(() => {
@@ -124,7 +119,7 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
             tenant_slug: tenant.slug,
             guest_name: cleanName,
             guest_phone: cleanPhone,
-            service_name: activeService.name,
+            service_name: 'Agendamento',
             start_at: selectedSlot.start.toISOString(),
             end_at: selectedSlot.end.toISOString(),
             status: 'pending',
@@ -135,7 +130,7 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
             tenant_slug: tenant.slug,
             name: cleanName,
             phone: cleanPhone,
-            service_name: activeService.name,
+            service_name: 'Agendamento',
             preferred_date: toIsoDate(selectedSlot.start),
             preferred_time: selectedSlot.label,
             notes: guestNotes.trim(),
@@ -149,8 +144,7 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
       }
       setConfirmed({
         name: cleanName,
-        service: activeService.name,
-        durationMin: activeService.durationMin,
+        durationMin: bookingDurationMin,
         start: selectedSlot.start,
         end: selectedSlot.end,
         persisted,
@@ -163,7 +157,7 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
   };
 
   if (confirmed) {
-    const title = `${confirmed.service} — ${tenant.name}`;
+    const title = `Agendamento — ${tenant.name}`;
     const details = `Cliente: ${confirmed.name} | Duração: ${confirmed.durationMin} min | Agendado via Liquid Glass Schedule`;
     const gcalUrl = buildGoogleCalendarUrl(title, details, tenant.address, confirmed.start, confirmed.end);
     return (
@@ -194,19 +188,19 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
 
         <div className="summary-box" style={{ textAlign: 'left', marginBottom: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-            <span style={{ color: 'var(--text-muted)' }}>Serviço</span>
-            <strong style={{ color: '#fff' }}>{confirmed.service}</strong>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
             <span style={{ color: 'var(--text-muted)' }}>Data</span>
             <strong style={{ color: '#fff', textTransform: 'capitalize' }}>{formatLongDatePt(confirmed.start)}</strong>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
             <span style={{ color: 'var(--text-muted)' }}>Horário</span>
             <strong style={{ color: '#fff', fontFamily: 'var(--font-mono)' }}>
               {confirmed.start.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} –{' '}
               {confirmed.end.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
             </strong>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <span style={{ color: 'var(--text-muted)' }}>Duração</span>
+            <strong style={{ color: '#fff', fontFamily: 'var(--font-mono)' }}>{confirmed.durationMin} min</strong>
           </div>
         </div>
 
@@ -278,29 +272,15 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
           </span>
         </div>
 
-        <div className="section-label">1. Escolha o serviço</div>
-        <div className="service-list">
-          {tenant.services.map((svc) => {
-            const isSel = svc.id === activeService.id;
-            return (
-              <button
-                key={svc.id}
-                type="button"
-                className={`service-card ${isSel ? 'is-selected' : ''}`}
-                onClick={() => {
-                  setSelectedServiceId(svc.id);
-                  setSelectedSlot(null);
-                  setStep('slots');
-                }}
-              >
-                <div className="service-card-top">
-                  <span className="service-name">{svc.name}</span>
-                  <span className="service-dur">{svc.durationMin} min</span>
-                </div>
-                <div className="service-desc">{svc.description}</div>
-              </button>
-            );
-          })}
+        <div className="summary-box" style={{ marginTop: 18 }}>
+          <div style={{ fontWeight: 700, color: '#fff', marginBottom: 4 }}>Como funciona</div>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+            1. Escolha uma data disponível no calendário.
+            <br />
+            2. Selecione um horário livre.
+            <br />
+            3. Informe seu nome e WhatsApp para confirmar.
+          </div>
         </div>
       </section>
 
@@ -370,7 +350,7 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
         </div>
 
         <div className="cal-legend">
-          <span>2. Selecione uma data disponível</span>
+          <span>1. Selecione uma data disponível</span>
           <span style={{ fontFamily: 'var(--font-mono)' }}>Fuso BRT (-03:00)</span>
         </div>
       </section>
@@ -382,7 +362,7 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
             <h2 className="day-headline">{formatLongDatePt(selectedDay)}</h2>
             <p className="day-sub">
               {totalAvail > 0
-                ? `${totalAvail} horários disponíveis · ${activeService.name} (${activeService.durationMin}m)`
+                ? `${totalAvail} horários disponíveis (${bookingDurationMin} min)`
                 : 'Sem horários livres para esta data'}
             </p>
 
@@ -447,13 +427,13 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
             </div>
 
             <div className="summary-box">
-              <div style={{ fontWeight: 700, color: '#fff', marginBottom: 3 }}>{activeService.name}</div>
+              <div style={{ fontWeight: 700, color: '#fff', marginBottom: 3 }}>Resumo do horário</div>
               <div style={{ textTransform: 'capitalize' }}>
                 {formatLongDatePt(selectedDay)} ·{' '}
                 <span style={{ fontFamily: 'var(--font-mono)', color: '#fff' }}>
                   {selectedSlot?.label}
                 </span>{' '}
-                ({activeService.durationMin} min)
+                ({bookingDurationMin} min)
               </div>
             </div>
 
@@ -487,7 +467,7 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
               <textarea
                 id="guest-notes"
                 rows={3}
-                placeholder="Ex: degradê baixo, barba desenhada..."
+                placeholder="Alguma observação ou preferência (opcional)..."
                 value={guestNotes}
                 onChange={(e) => setGuestNotes(e.target.value)}
               />
