@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   CalendarCheck2,
@@ -13,9 +13,13 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
+  BARBER_ADMIN_API_BASE,
+  applyRemoteConfig,
+  fetchBarberAvailability,
   formatPhoneBR,
   getSupabase,
   isSupabaseConfigured,
+  type BusySlot,
   type MinisiteTenant,
 } from '../lib/minisites';
 import {
@@ -23,28 +27,82 @@ import {
   buildMonthGrid,
   downloadIcsFile,
   formatLongDatePt,
+  formatTimeBrt,
   generateDaySlots,
+  getBrtParts,
+  getTodayBrt,
   isSameDay,
   MONTHS_PT,
-  startOfDay,
   toIsoDate,
   WEEKDAYS_SHORT,
   type SlotItem,
 } from '../utils/calendar';
 
+function findNextOpenDay(base: Date, workingDays: number[]): Date {
+  for (let i = 0; i < 14; i++) {
+    const candidate = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+    if (workingDays.includes(candidate.getDay())) return candidate;
+  }
+  return base;
+}
+
 export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
-  const today = useMemo(() => startOfDay(new Date()), []);
+  const today = useMemo(() => getTodayBrt(), []);
+  const [effectiveTenant, setEffectiveTenant] = useState<MinisiteTenant>(tenant);
+  const [busySlots, setBusySlots] = useState<BusySlot[]>([]);
+
+  useEffect(() => {
+    setEffectiveTenant((prev) => ({
+      ...tenant,
+      workingDays: tenant.workingDays,
+      startTime: tenant.startTime,
+      endTime: tenant.endTime,
+      startHour: tenant.startHour,
+      endHour: tenant.endHour,
+      slotMin: tenant.slotMin,
+      lunchEnabled: tenant.lunchEnabled,
+      lunchStart: tenant.lunchStart,
+      lunchEnd: tenant.lunchEnd,
+      id: tenant.id || prev.id,
+    }));
+  }, [tenant]);
+
+  const refreshBarberAvailability = useCallback(async () => {
+    if (tenant.slug !== 'barber-schedule') return;
+    const avail = await fetchBarberAvailability();
+    if (!avail) return;
+    setEffectiveTenant((prev) => applyRemoteConfig(prev, avail.config));
+    setBusySlots(avail.busySlots);
+  }, [tenant.slug]);
+
+  useEffect(() => {
+    void refreshBarberAvailability();
+  }, [refreshBarberAvailability]);
+
   const [monthCursor, setMonthCursor] = useState<Date>(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selectedDay, setSelectedDay] = useState<Date>(() => {
-    const now = new Date();
-    const base = now.getHours() >= 19 ? new Date(today.getTime() + 86400000) : today;
-    // Skip non-working days
-    for (let i = 0; i < 7; i++) {
-      const candidate = new Date(base.getTime() + i * 86400000);
-      if (tenant.workingDays.includes(candidate.getDay())) return candidate;
-    }
-    return base;
+    const nowBrt = getBrtParts(new Date());
+    const cutoffHour = Math.max(0, tenant.endHour - 1);
+    const base =
+      nowBrt.hour >= cutoffHour
+        ? new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
+        : today;
+    return findNextOpenDay(base, tenant.workingDays);
   });
+
+  // Revalida o dia selecionado quando os dias úteis chegam do servidor
+  useEffect(() => {
+    if (!effectiveTenant.workingDays.includes(selectedDay.getDay())) {
+      const next = findNextOpenDay(selectedDay >= today ? selectedDay : today, effectiveTenant.workingDays);
+      setSelectedDay(next);
+      setSelectedSlot(null);
+      setStep('slots');
+      if (next.getMonth() !== monthCursor.getMonth() || next.getFullYear() !== monthCursor.getFullYear()) {
+        setMonthCursor(new Date(next.getFullYear(), next.getMonth(), 1));
+      }
+    }
+  }, [effectiveTenant.workingDays, selectedDay, today, monthCursor]);
+
   const [selectedSlot, setSelectedSlot] = useState<SlotItem | null>(null);
   const [step, setStep] = useState<'slots' | 'form'>('slots');
 
@@ -68,13 +126,13 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
     persisted: boolean;
   } | null>(null);
 
-  const bookingDurationMin = tenant.slotMin;
+  const bookingDurationMin = effectiveTenant.slotMin;
 
   const monthCells = useMemo(() => buildMonthGrid(monthCursor), [monthCursor]);
 
   const slots = useMemo(
-    () => generateDaySlots(selectedDay, tenant, bookingDurationMin),
-    [selectedDay, tenant, bookingDurationMin],
+    () => generateDaySlots(selectedDay, effectiveTenant, bookingDurationMin, busySlots),
+    [selectedDay, effectiveTenant, bookingDurationMin, busySlots],
   );
 
   const groupedSlots = useMemo(() => {
@@ -89,14 +147,18 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
   const totalAvail = groupedSlots.manha.length + groupedSlots.tarde.length + groupedSlots.noite.length;
 
   const isDaySelectable = (d: Date) =>
-    d >= today && tenant.workingDays.includes(d.getDay());
+    d >= today && effectiveTenant.workingDays.includes(d.getDay());
 
   const handleSelectDay = (d: Date) => {
     setSelectedDay(d);
     setSelectedSlot(null);
     setStep('slots');
+    setErrorMsg(null);
     if (d.getMonth() !== monthCursor.getMonth() || d.getFullYear() !== monthCursor.getFullYear()) {
       setMonthCursor(new Date(d.getFullYear(), d.getMonth(), 1));
+    }
+    if (effectiveTenant.slug === 'barber-schedule') {
+      void refreshBarberAvailability();
     }
   };
 
@@ -119,12 +181,13 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
     try {
       const sb = getSupabase();
       let persisted = false;
-      if (tenant.slug === 'tattoo-schedule') {
+
+      if (effectiveTenant.slug === 'tattoo-schedule') {
         const syncRes = await fetch('https://tatuador-studio-pro-schedule.vercel.app/api/booking-sync', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            tenantSlug: tenant.slug,
+            tenantSlug: effectiveTenant.slug,
             guestName: cleanName,
             guestPhone: cleanPhone,
             startAt: selectedSlot.start.toISOString(),
@@ -135,11 +198,39 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
         });
         if (!syncRes.ok) throw new Error('booking_sync_failed');
         persisted = true;
-      } else if (sb && isSupabaseConfigured && !tenant.id.startsWith('local-')) {
+      } else if (effectiveTenant.slug === 'barber-schedule') {
+        const syncRes = await fetch(`${BARBER_ADMIN_API_BASE}/booking-sync`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tenantSlug: effectiveTenant.slug,
+            guestName: cleanName,
+            guestPhone: cleanPhone,
+            serviceName: 'Agendamento',
+            startAt: selectedSlot.start.toISOString(),
+            endAt: selectedSlot.end.toISOString(),
+            durationMin: bookingDurationMin,
+            notes: guestNotes.trim(),
+          }),
+        });
+        const data = await syncRes.json().catch(() => ({}));
+        if (syncRes.status === 409) {
+          setErrorMsg(data?.error || 'Este horário acabou de ser reservado. Escolha outro.');
+          await refreshBarberAvailability();
+          setSelectedSlot(null);
+          setStep('slots');
+          return;
+        }
+        if (!syncRes.ok || !data?.ok || !data?.persisted) {
+          throw new Error(data?.error || 'booking_sync_failed');
+        }
+        persisted = true;
+        await refreshBarberAvailability();
+      } else if (sb && isSupabaseConfigured && !effectiveTenant.id.startsWith('local-')) {
         const [bRes, lRes] = await Promise.all([
           sb.from('minisite_bookings').insert({
-            tenant_id: tenant.id,
-            tenant_slug: tenant.slug,
+            tenant_id: effectiveTenant.id,
+            tenant_slug: effectiveTenant.slug,
             guest_name: cleanName,
             guest_phone: cleanPhone,
             service_name: 'Agendamento',
@@ -149,8 +240,8 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
             notes: guestNotes.trim(),
           }),
           sb.from('minisite_leads').insert({
-            tenant_id: tenant.id,
-            tenant_slug: tenant.slug,
+            tenant_id: effectiveTenant.id,
+            tenant_slug: effectiveTenant.slug,
             name: cleanName,
             phone: cleanPhone,
             service_name: 'Agendamento',
@@ -165,6 +256,12 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
         if (lRes.error) throw lRes.error;
         persisted = true;
       }
+
+      if (!persisted) {
+        setErrorMsg('Servidor de agendamento indisponível no momento. Tente novamente em instantes.');
+        return;
+      }
+
       setConfirmed({
         name: cleanName,
         durationMin: bookingDurationMin,
@@ -172,17 +269,20 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
         end: selectedSlot.end,
         persisted,
       });
-    } catch {
-      setErrorMsg('Não foi possível confirmar agora. Tente novamente em alguns segundos.');
+    } catch (err) {
+      const msg = err instanceof Error && err.message && err.message !== 'booking_sync_failed'
+        ? err.message
+        : 'Não foi possível confirmar agora. Tente novamente em alguns segundos.';
+      setErrorMsg(msg);
     } finally {
       setSubmitting(false);
     }
   };
 
   if (confirmed) {
-    const title = `Agendamento — ${tenant.name}`;
+    const title = `Agendamento — ${effectiveTenant.name}`;
     const details = `Cliente: ${confirmed.name} | Duração: ${confirmed.durationMin} min | Agendado via Liquid Glass Schedule`;
-    const gcalUrl = buildGoogleCalendarUrl(title, details, tenant.address, confirmed.start, confirmed.end);
+    const gcalUrl = buildGoogleCalendarUrl(title, details, effectiveTenant.address, confirmed.start, confirmed.end);
     return (
       <div className="ticket-card">
         <div
@@ -206,7 +306,7 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
         </h1>
         <p style={{ margin: '0 0 22px', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
           Tudo certo, <strong style={{ color: '#fff' }}>{confirmed.name}</strong>. Seu pré-agendamento em{' '}
-          <strong style={{ color: '#fff' }}>{tenant.name}</strong> foi registrado.
+          <strong style={{ color: '#fff' }}>{effectiveTenant.name}</strong> foi registrado e enviado ao painel.
         </p>
 
         <div className="summary-box" style={{ textAlign: 'left', marginBottom: 20 }}>
@@ -217,8 +317,7 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
             <span style={{ color: 'var(--text-muted)' }}>Horário</span>
             <strong style={{ color: '#fff', fontFamily: 'var(--font-mono)' }}>
-              {confirmed.start.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} –{' '}
-              {confirmed.end.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+              {formatTimeBrt(confirmed.start)} – {formatTimeBrt(confirmed.end)}
             </strong>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -238,10 +337,10 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
               downloadIcsFile(
                 title,
                 details,
-                tenant.address,
+                effectiveTenant.address,
                 confirmed.start,
                 confirmed.end,
-                `${tenant.slug}-${toIsoDate(confirmed.start)}.ics`,
+                `${effectiveTenant.slug}-${toIsoDate(confirmed.start)}.ics`,
               )
             }
           >
@@ -259,16 +358,13 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
             setGuestName('');
             setGuestPhone('');
             setGuestNotes('');
+            if (effectiveTenant.slug === 'barber-schedule') {
+              void refreshBarberAvailability();
+            }
           }}
         >
           Fazer outro agendamento
         </button>
-
-        {!confirmed.persisted && (
-          <p style={{ margin: '14px 0 0', fontSize: 11.5, color: 'var(--text-muted)' }}>
-            Conecte as env vars do projeto Supabase <code>clients-minisites</code> para persistência em tempo real.
-          </p>
-        )}
       </div>
     );
   }
@@ -278,20 +374,20 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
       {/* COL 1: Identidade & Serviços */}
       <section className="booking-col">
         <div className="tenant-avatar">
-          {tenant.category === 'barber' ? <Scissors size={24} /> : <Sparkles size={24} />}
+          {effectiveTenant.category === 'barber' ? <Scissors size={24} /> : <Sparkles size={24} />}
         </div>
-        <h1 className="tenant-title">{tenant.name}</h1>
-        <p className="tenant-tagline">{tenant.tagline}</p>
+        <h1 className="tenant-title">{effectiveTenant.name}</h1>
+        <p className="tenant-tagline">{effectiveTenant.tagline}</p>
 
         <div className="meta-line">
           <MapPin size={14} />
-          <span>{tenant.address}</span>
+          <span>{effectiveTenant.address}</span>
         </div>
         <div className="meta-line">
           <Clock size={14} />
           <span>
-            {tenant.startTime} às {tenant.endTime} · {tenant.slotMin} min
-            {tenant.lunchEnabled ? ` · Almoço ${tenant.lunchStart}–${tenant.lunchEnd}` : ''}
+            {effectiveTenant.startTime} às {effectiveTenant.endTime} · {effectiveTenant.slotMin} min
+            {effectiveTenant.lunchEnabled ? ` · Almoço ${effectiveTenant.lunchStart}–${effectiveTenant.lunchEnd}` : ''}
           </span>
         </div>
 
@@ -388,6 +484,8 @@ export function BookingExperience({ tenant }: { tenant: MinisiteTenant }) {
                 ? `${totalAvail} horários disponíveis (${bookingDurationMin} min)`
                 : 'Sem horários livres para esta data'}
             </p>
+
+            {errorMsg && <div className="err-banner">{errorMsg}</div>}
 
             {totalAvail === 0 ? (
               <div className="summary-box">

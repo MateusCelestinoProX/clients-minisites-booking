@@ -1,5 +1,22 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+export const BARBER_ADMIN_API_BASE = 'https://barber-schedule-admin.vercel.app/api';
+
+export interface BusySlot {
+  start_at: string;
+  end_at: string;
+}
+
+export interface RemoteScheduleConfig {
+  days?: number[];
+  start?: string;
+  end?: string;
+  slot_min?: number;
+  lunch_enabled?: boolean;
+  lunch_start?: string;
+  lunch_end?: string;
+}
+
 export interface TenantService {
   id: string;
   name: string;
@@ -94,7 +111,7 @@ export const DEFAULT_TENANTS: MinisiteTenant[] = [
     accentHex: '#f59e0b',
     accentSoft: 'rgba(245, 158, 11, 0.16)',
     bookingEnabled: true,
-    workingDays: [1, 2, 3, 4, 5, 6],
+    workingDays: [2, 3, 4, 5, 6],
     startTime: '09:00',
     endTime: '20:00',
     startHour: 9,
@@ -141,6 +158,7 @@ export const DEFAULT_TENANTS: MinisiteTenant[] = [
 ];
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
 function normalizeSlotInterval(val: unknown, fallback: SlotInterval): SlotInterval {
   const n = Number(val);
@@ -151,48 +169,82 @@ function normalizeTimeStr(val: unknown, fallback: string): string {
   return typeof val === 'string' && TIME_RE.test(val) ? val : fallback;
 }
 
-export async function loadTenants(): Promise<MinisiteTenant[]> {
-  const sb = getSupabase();
-  if (!sb) return DEFAULT_TENANTS;
-  const { data, error } = await sb
-    .from('minisite_tenants')
-    .select('*')
-    .eq('is_active', true)
-    .order('created_at', { ascending: true });
-  if (error || !data || data.length === 0) return DEFAULT_TENANTS;
+function parseHour(timeStr: string, fallback: number): number {
+  const h = Number(timeStr.split(':')[0]);
+  return Number.isInteger(h) && h >= 0 && h <= 23 ? h : fallback;
+}
 
-  return data.map((row) => {
-    const base = DEFAULT_TENANTS.find((d) => d.slug === row.slug) ?? DEFAULT_TENANTS[0];
-    const wh = (row.working_hours_json || {}) as Record<string, unknown>;
-    const startTime = normalizeTimeStr(wh.start, base.startTime);
-    const endTime = normalizeTimeStr(wh.end, base.endTime);
-    const startH = Number(startTime.split(':')[0]) || base.startHour;
-    const endH = Number(endTime.split(':')[0]) || base.endHour;
-    const rawDays = Array.isArray(wh.days)
-      ? Array.from(new Set((wh.days as unknown[]).map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))).sort((a, b) => a - b)
-      : base.workingDays;
-    const hex = String(row.accent_hex || base.accentHex);
+export function applyRemoteConfig(base: MinisiteTenant, wh: RemoteScheduleConfig | null | undefined): MinisiteTenant {
+  if (!wh || typeof wh !== 'object') return base;
+  const startTime = normalizeTimeStr(wh.start, base.startTime);
+  const endTime = normalizeTimeStr(wh.end, base.endTime);
+  const rawDays = Array.isArray(wh.days)
+    ? Array.from(new Set(wh.days.map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))).sort((a, b) => a - b)
+    : base.workingDays;
+  return {
+    ...base,
+    workingDays: rawDays.length > 0 ? rawDays : base.workingDays,
+    startTime,
+    endTime,
+    startHour: parseHour(startTime, base.startHour),
+    endHour: parseHour(endTime, base.endHour),
+    slotMin: normalizeSlotInterval(wh.slot_min, base.slotMin),
+    lunchEnabled: typeof wh.lunch_enabled === 'boolean' ? wh.lunch_enabled : base.lunchEnabled,
+    lunchStart: normalizeTimeStr(wh.lunch_start, base.lunchStart),
+    lunchEnd: normalizeTimeStr(wh.lunch_end, base.lunchEnd),
+  };
+}
+
+export async function fetchBarberAvailability(): Promise<{ config: RemoteScheduleConfig; busySlots: BusySlot[] } | null> {
+  try {
+    const res = await fetch(`${BARBER_ADMIN_API_BASE}/availability`, {
+      method: 'GET',
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data?.ok) return null;
     return {
-      ...base,
-      id: String(row.id),
-      slug: String(row.slug),
-      name: String(row.name || base.name),
-      category: (row.category as MinisiteTenant['category']) || base.category,
-      accentHex: hex,
-      accentSoft: `${hex}28`,
-      bookingEnabled: Boolean(row.booking_enabled ?? true),
-      workingDays: rawDays.length > 0 ? rawDays : base.workingDays,
-      startTime,
-      endTime,
-      startHour: startH,
-      endHour: endH,
-      slotMin: normalizeSlotInterval(wh.slot_min, base.slotMin),
-      lunchEnabled: typeof wh.lunch_enabled === 'boolean' ? wh.lunch_enabled : base.lunchEnabled,
-      lunchStart: normalizeTimeStr(wh.lunch_start, base.lunchStart),
-      lunchEnd: normalizeTimeStr(wh.lunch_end, base.lunchEnd),
-      siteUrl: String((row.metadata as Record<string, unknown> | undefined)?.site_url || base.siteUrl),
+      config: (data.config || {}) as RemoteScheduleConfig,
+      busySlots: Array.isArray(data.busySlots) ? (data.busySlots as BusySlot[]) : [],
     };
-  });
+  } catch {
+    return null;
+  }
+}
+
+export async function loadTenants(): Promise<MinisiteTenant[]> {
+  try {
+    const sb = getSupabase();
+    if (!sb) return DEFAULT_TENANTS;
+    const { data, error } = await sb
+      .from('minisite_tenants')
+      .select('*')
+      .eq('is_active', true)
+      .order('created_at', { ascending: true });
+    if (error || !data || data.length === 0) return DEFAULT_TENANTS;
+
+    return data.map((row) => {
+      const base = DEFAULT_TENANTS.find((d) => d.slug === row.slug) ?? DEFAULT_TENANTS[0];
+      const wh = (row.working_hours_json || {}) as RemoteScheduleConfig;
+      const rawHex = String(row.accent_hex || '').trim();
+      const hex = HEX_RE.test(rawHex) ? rawHex : base.accentHex;
+      const configured = applyRemoteConfig(base, wh);
+      return {
+        ...configured,
+        id: String(row.id),
+        slug: String(row.slug),
+        name: String(row.name || base.name),
+        category: (row.category as MinisiteTenant['category']) || base.category,
+        accentHex: hex,
+        accentSoft: `${hex}28`,
+        bookingEnabled: Boolean(row.booking_enabled ?? true),
+        siteUrl: String((row.metadata as Record<string, unknown> | undefined)?.site_url || base.siteUrl),
+      };
+    });
+  } catch {
+    return DEFAULT_TENANTS;
+  }
 }
 
 export function formatPhoneBR(raw: string): string {

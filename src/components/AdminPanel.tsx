@@ -76,7 +76,7 @@ export function AdminPanel({
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [query, setQuery] = useState('');
   const [email, setEmail] = useState(MOCK_ADMIN_EMAIL);
-  const [password, setPassword] = useState(MOCK_ADMIN_PASS);
+  const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [sessionEmail, setSessionEmail] = useState<string | null>(() => {
     try {
@@ -100,7 +100,7 @@ export function AdminPanel({
       if (data.session?.user?.email) setSessionEmail(data.session.user.email);
     });
     const { data: sub } = sb.auth.onAuthStateChange((_ev, s) => {
-      if (s?.user?.email) setSessionEmail(s.user.email);
+      setSessionEmail(s?.user?.email ?? null);
     });
     return () => sub.subscription.unsubscribe();
   }, [sb]);
@@ -499,7 +499,14 @@ export function AdminPanel({
                       {l.name} <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>· {l.service_name || 'Contato'}</span>
                     </div>
                     <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-                      {l.phone}
+                      <a
+                        href={`https://wa.me/55${l.phone.replace(/\D/g, '').replace(/^55/, '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ color: '#6ee7b7', textDecoration: 'none' }}
+                      >
+                        {l.phone}
+                      </a>
                       {l.preferred_date ? ` · ${l.preferred_date}${l.preferred_time ? ` ${l.preferred_time}` : ''}` : ''}
                       {l.notes ? ` · ${l.notes.slice(0, 120)}` : ''}
                     </div>
